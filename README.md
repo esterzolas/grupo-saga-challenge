@@ -2,7 +2,7 @@
 
 ![System Design](https://img.shields.io/badge/System_Design-UML-blue?style=for-the-badge)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean_Code-orange?style=for-the-badge)
-![Validation](https://img.shields.io/badge/Validation-MVP_No--Code-green?style=for-the-badge)
+![Requirement Engineering](https://img.shields.io/badge/Process-Stakeholder_Interviews-red?style=for-the-badge)
 
 > **Business Case:** Architecture and logical design for a Sales & Logistics Management System tailored for a major automotive group (Grupo Saga).
 
@@ -13,13 +13,15 @@ The main challenge was to replace decentralized controls with a robust, auditabl
 
 ---
 
-## 🎯 The Business Challenge (Problem Space)
-Based on requirements gathering (User Stories), we identified critical pain points in the operation:
+## 🎯 The Business Challenge (Real-World Context)
+The requirements for this system were not hypothetical. We conducted a series of **meetings and interviews with stakeholders** from the automotive group to map out their specific operational bottlenecks. 
 
-1.  **Lack of Auditability (User Story #13):** The company needed to know exactly *who* changed a vehicle's status or price, and *when*.
-2.  **Complex Service Management (User Stories #03, #04):** Selling a car involves more than the vehicle; it includes dynamic add-ons (window tinting, aesthetics, accessories) that were hard to track.
-3.  **Communication Gaps (User Stories #10, #11, #12):** Customers and staff were not automatically notified about delivery dates or delays.
-4.  **Role Segregation (RBAC):** Need for strict separation between Operational tasks (Sales) and Management tasks (Reports/Adjustments).
+Through this elicitation process, we identified critical pain points:
+
+1.  **Lack of Auditability (User Story #13):** The client expressed frustration with not knowing *who* changed a vehicle's status or price.
+2.  **Complex Service Management (User Stories #03, #04):** Selling a car involves dynamic add-ons (window tinting, aesthetics) that were previously managed manually/offline.
+3.  **Communication Gaps:** Meetings revealed that the Sales team and the Garage team were often out of sync, causing delivery delays.
+4.  **Role Segregation:** The client required a strict separation between Operational tasks and Management tasks.
 
 ---
 
@@ -28,36 +30,37 @@ We adopted an **Object-Oriented Architecture** with strict responsibility segreg
 
 ### 1. The Core: `Venda` Ecosystem
 The `Venda` class acts as the central hub (Aggregate Root), connecting `Cliente`, `Veiculo`, and `Status`.
-* **Design Decision:** We avoided "God Classes" by delegating delivery notifications to specific methods (`notificarDiaEntrega()`), ensuring the sales flow triggers the necessary alerts automatically.
+* **Design Decision:** We avoided "God Classes" by delegating delivery notifications to specific methods, ensuring the sales flow triggers alerts automatically.
 
 ### 2. Scalability: `Servico_adicional` Strategy
-* **Problem:** Initial requirements asked for checkboxes for "Window Tinting" or "Paint Protection".
-* **Architectural Fix:** Instead of hardcoding boolean flags in the Sales class (which is rigid), I implemented a `Servico_adicional` association.
-* **Benefit:** This allows the business to create infinite new service types (e.g., "Ceramic Coating") without changing a single line of code in the core system.
+* **Problem:** Initial discussions revealed a need for flexibility (e.g., adding "Ceramic Coating" service without code changes).
+* **Architectural Fix:** Implemented a `Servico_adicional` association instead of hardcoded boolean flags.
+* **Benefit:** Allows the business to create infinite new service types dynamically.
 
 ### 3. Security & Compliance: `Log_alteracao`
-To satisfy **User Story #13 (Audit Trail)**, I designed a specialized Logging entity.
-* **Mechanism:** Every critical state change triggers the creation of a `Log_alteracao` record containing: `Author`, `Timestamp`, and `Change_Details`.
-* **Impact:** Guarantees 100% traceability and transparency for auditing purposes.
+To directly address the client's concern about auditability:
+* **Mechanism:** Every critical state change triggers a `Log_alteracao` record containing: `Author`, `Timestamp`, and `Change_Details`.
+* **Impact:** Guarantees 100% traceability for auditing purposes.
 
 ### 4. Role-Based Hierarchy (`Funcionário`)
-Used **Inheritance** to enforce access control:
-* **`Administrador`:** Exclusive access to `gerarRelatorios()` and critical edits.
-* **`Vendedor`:** Restricted to `cadastrarVenda()`.
-* **`Preparador`:** Restricted to logistics workflow (`alterarStatusVenda()`).
+Used **Inheritance** to enforce access control based on the organizational chart mapped during the meetings:
+* **`Administrador`:** Strategic access (`gerarRelatorios`).
+* **`Vendedor`:** Sales front-end (`cadastrarVenda`).
+* **`Preparador`:** Logistics back-end (`alterarStatusVenda`).
 
 ---
 
 ## 🛠️ Technology & Methodology
 
+* **Requirement Engineering:** Stakeholder Interviews, User Stories mapping.
 * **Modeling:** UML (Class Diagrams, Relationship Matrix).
-* **Architecture Principles:** SOLID, Design Patterns (Strategy for Services, Observer for Notifications).
-* **Prototyping:** Google AI Studio (used to generate a No-Code MVP for rapid requirement validation with stakeholders).
+* **Architecture Principles:** SOLID, Design Patterns (Observer for Notifications).
+* **Prototyping:** Google AI Studio (used to generate a No-Code MVP for rapid validation with the client).
 
-## 🚀 Key Results
+## 🚀 Impact & Results
 * **Data Integrity:** The normalization of the `Venda` entity eliminated data redundancy.
 * **Operational Efficiency:** The new workflow reduced the communication time between Sales and Garage teams.
-* **Future-Proofing:** The architecture supports the easy addition of new User Roles and Service Types.
+* **Client Validation:** The proposed architecture was presented to stakeholders and validated against their initial requirements.
 
 ---
 ### 📬 Let's Connect
